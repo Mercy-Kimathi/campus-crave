@@ -1,0 +1,91 @@
+// use prisma-8
+
+model User {
+  id        Int                @id @default(autoincrement())
+  name      String
+  email     String             @unique
+  passwordHash String
+  role        String         @default("Customer")
+
+  orders     Order[]
+  rider      Rider?
+
+  createdAt  DateTime @default(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model Restaurant {
+  id            Int        @id @default(autoincrement())
+  name         String
+  description   String
+  address       String?
+  isOpen        Boolean    @default(true)
+
+  menuItems     MenuItem[]
+  orders         Order[]
+
+  createdAt       DateTime @default(now()) @onCreate(now())
+  updatedAt       temporal.UpdatedAt
+}
+
+model MenuItem {
+  id            Int           @id @default(autoincrement())
+  name          String
+  description   String?
+  price         Decimal
+  isAvailable   Boolean        @default(true)
+  RestaurantId  Int
+
+  restaurant    Restaurant @relation(fields: [RestaurantId] , references: [id])
+  orderItems    OrderItem[]
+
+  createdAt    DateTime  @default(now()) @onCreate(now())
+  updatedAt    temporal.UpdatedAt
+}
+
+model Order {
+  id         Int       @id @default(autoincrement())
+  userId     Int
+  RestaurantId Int
+  status     String     @default('PENDING')
+  totalAmount Decimal
+
+  user       User      @relation(fields: [userId], references: [id])
+  restaurant Restaurant @relation(fields: [RestaurantId], references: [id])
+
+  orderItems OrderItem[]
+  delivery   Delivery?
+
+  createdAt  DateTime  @default(now()) @onCreate(now())
+  updatedAt  temporal.UpdatedAt
+}
+
+model OrderItem {
+  id         Int       @id @default(autoincrement())
+  orderId    Int
+  menuItemId Int
+
+  order      Order     @relation(fields: [orderId], references: [id])
+  menuItem   MenuItem  @relation(fields: [menuItemId], references: [id])
+
+}
+
+model Rider {
+  id           Int             @id @default(autoincrement())
+  userId       Int             @unique
+  phone        String
+  isAvailable  Boolean         @default(true)
+
+  user         User            @relation(fields: [userId], references: [id])
+  deliveries   Delivery[]
+}
+
+model Delivery {
+  id           Int       @id @default(autoincrement())
+  orderId      Int       @unique
+  riderId      Int?
+  status       String    @default("WAITING")
+
+  order        Order     @relation(fields: [orderId], references: [id])
+  rider        Rider?    @relation(fields: [riderId], references: [id])
+}

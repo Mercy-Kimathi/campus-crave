@@ -54,7 +54,7 @@ model Order {
   restaurant Restaurant @relation(fields: [RestaurantId], references: [id])
 
   orderItems OrderItem[]
-  delivery   Delivery?
+  delivery   Delivery?  
 
   createdAt  DateTime  @default(now()) @onCreate(now())
   updatedAt  temporal.UpdatedAt

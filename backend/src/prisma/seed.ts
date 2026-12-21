@@ -1,5 +1,7 @@
 import { POSTGRES_MIN_SERVER_VERSION } from "@prisma/orm-target-postgres/target/server-version";
 import { db } from "./db.js";
+import { userInfo } from "node:os";
+import { stringify } from "node:querystring";
 
 async function seed() {
     const customerData = {
@@ -116,7 +118,8 @@ async function seed() {
         },
     ];
 
-    const createdMenuItems = [];
+    
+    const createdMenuItems=[];
     for (const item of menuItems) {
         const existingItem = await db.orm.public.MenuItem
             .where({ name: item.name, RestaurantId: item.RestaurantId })
@@ -168,12 +171,24 @@ async function seed() {
         await db.orm.public.Order.create(secondOrderData);
     }
 
- const firstOrderItem = await db.orm.public.OrderItem
+    const firstOrderItemData= {
+        orderId: firstOrder.id,
+        menuItemId: createdMenuItems[3].id
+    }
+ const existingfirstOrderItem = await db.orm.public.OrderItem
                        .where({
                         orderId: firstOrder.id,
                         menuItemId: createdMenuItems[3].id
                        })
                        .first()
+            let firstOrderItem= existingfirstOrderItem;
+    if (firstOrderItem) {
+        await db.orm.public.OrderItem
+            .where({orderId: firstOrder.id, menuItemId: createdMenuItems[3].id})
+            .update(firstOrder)
+            } else {
+                await db.orm.public.OrderItem.create(firstOrderItemData)
+            }
 
     const riderData = {
         userId: riderUser.id,
@@ -209,3 +224,5 @@ seed()
         process.exitCode = 1;
     })
     .finally(() => db.close());
+
+  

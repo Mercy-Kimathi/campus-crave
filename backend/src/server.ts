@@ -2,6 +2,8 @@ import express from "express";
 import { db } from "./prisma/db.js";
 import cors from "cors";
 import authRoutes from "./auth/auth.routes";
+import {authenticateToken} from "./midleware/auth.middleware.js";
+import { authorizeRoles } from "./midleware/role.middleware.js";
 
 
 require('dotenv').config();
@@ -15,7 +17,10 @@ app.use("/api/auth", authRoutes)
 app.get("/", (req, res) => {
     res.send("CampusCrave API is running!");//app.get gets a route and sends a response to the frontend
 });
-app.get("/users", async (_req, res) => {
+app.get("/users",
+    authenticateToken,
+    authorizeRoles("ADMIN"),
+    async (_req, res) => {
     try {
         const users = await db.orm.public.User.all();
         res.json(users);
